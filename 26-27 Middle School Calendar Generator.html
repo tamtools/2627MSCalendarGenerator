@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAS Middle School Calendar Generator</title>
+    <style>
+        :root {
+            --tas-navy: #002B7F;
+            --tas-navy-hover: #001F66;
+            --tas-gold: #FFC72C;
+            --tas-gold-hover: #E5B220;
+            --bg-body: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --text-dark: #0F172A;
+            --text-muted: #64748B;
+            --border-color: #E2E8F0;
+            --danger-red: #EF4444;
+            --success-green: #10B981;
+            --ring-navy: rgba(0, 43, 127, 0.15);
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+            --shadow-subtle: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+            --shadow-card: 0 10px 30px -5px rgba(0, 43, 127, 0.05), 0 4px 12px -2px rgba(0, 0, 0, 0.03);
+            --shadow-button: 0 4px 12px rgba(0, 43, 127, 0.18);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            padding: 40px 20px;
+            max-width: 860px;
+            margin: 0 auto;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #002B7F 0%, #00184A 100%);
+            color: white;
+            padding: 24px 32px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 12px 32px -8px rgba(0, 43, 127, 0.35);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .app-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--tas-gold) 0%, #FFE082 100%);
+        }
+
+        .header-org {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--tas-gold);
+            margin-bottom: 4px;
+        }
+
+        .app-header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            color: #FFFFFF;
+            line-height: 1.2;
+        }
+
+        .header-tag {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(8px);
+            color: #FFFFFF;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .instructions-box {
+            background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+            border: 1px solid #CBD5E1;
+            border-radius: var(--radius-md);
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .instructions-box h4 {
+            margin: 0 0 10px 0;
+            color: var(--tas-navy);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .instructions-box ol {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .instructions-box li {
+            margin-bottom: 5px;
+        }
+
+        .instructions-box li.one-line {
+            white-space: nowrap;
+        }
+
+        .note-text {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .class-entry {
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            border-left: 5px solid var(--tas-navy);
+            border-radius: var(--radius-md);
+            padding: 22px 26px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-subtle);
+            transition: all 0.2s ease;
+        }
+
+        .class-entry:hover {
+            border-color: #CBD5E1;
+            border-left-color: var(--tas-navy);
+            box-shadow: 0 6px 24px -4px rgba(0, 43, 127, 0.08);
+        }
+
+        .class-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .class-header h4 {
+            margin: 0;
+            color: var(--tas-navy);
+            font-size: 15.5px;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .col { flex: 1; }
+
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12.5px;
+            color: #475569;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background-color: #FFFFFF;
+            font-size: 13.5px;
+            color: var(--text-dark);
+            transition: all 0.15s ease;
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: var(--tas-navy);
+            box-shadow: 0 0 0 3px var(--ring-navy);
+        }
+
+        .day-mode-toggle {
+            display: inline-flex;
+            align-items: center;
+            background: #E2E8F0;
+            padding: 3px;
+            border-radius: 8px;
+            gap: 2px;
+        }
+
+        .day-mode-toggle input[type="radio"] {
+            display: none;
+        }
+
+        .day-mode-toggle label {
+            padding: 5px 12px;
+            margin: 0;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #64748B;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .day-mode-toggle input[type="radio"]:checked + label {
+            background-color: #FFFFFF;
+            color: var(--tas-navy);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .checkbox-chip input[type="checkbox"] { display: none; }
+
+        .checkbox-chip label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 6px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background-color: #FFFFFF;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12.5px;
+            color: #475569;
+            user-select: none;
+            transition: all 0.15s ease;
+        }
+
+        .checkbox-chip label:hover {
+            border-color: #CBD5E1;
+            background-color: #F8FAFC;
+        }
+
+        .checkbox-chip input[type="checkbox"]:checked + label {
+            background-color: var(--tas-navy);
+            color: #FFFFFF;
+            border-color: var(--tas-navy);
+            box-shadow: 0 2px 6px rgba(0, 43, 127, 0.2);
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .download-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .download-group button {
+            flex-direction: column;
+            gap: 4px;
+            padding: 14px 26px;
+            line-height: 1.25;
+        }
+
+        button:active { transform: translateY(0) !important; }
+
+        .btn-primary {
+            background-color: var(--tas-navy);
+            color: white;
+            box-shadow: var(--shadow-button);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--tas-navy-hover);
+            transform: translateY(-1.5px);
+            box-shadow: 0 6px 16px rgba(0, 43, 127, 0.28);
+        }
+
+        .btn-secondary {
+            background-color: var(--tas-gold);
+            color: #1E293B;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(255, 199, 44, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--tas-gold-hover);
+            transform: translateY(-1.5px);
+            box-shadow: 0 4px 12px rgba(255, 199, 44, 0.4);
+        }
+
+        .duplicate-btn {
+            background-color: var(--tas-gold);
+            color: #1E293B;
+            padding: 5px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: none;
+            box-shadow: 0 1px 4px rgba(255, 199, 44, 0.2);
+        }
+
+        .duplicate-btn:hover {
+            background-color: var(--tas-gold-hover);
+        }
+
+        .remove-btn {
+            background: none;
+            color: #94A3B8;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .remove-btn:hover {
+            background-color: #FEE2E2;
+            color: var(--danger-red);
+        }
+
+        .toast {
+            position: fixed; top: 24px; right: 24px;
+            background-color: var(--success-green);
+            color: white;
+            padding: 14px 22px;
+            border-radius: var(--radius-md);
+            display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+            z-index: 2000; transform: translateY(-80px); opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            max-width: 650px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: modalFadeIn 0.25s ease-out forwards;
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            margin-bottom: 4px;
+            color: var(--tas-navy);
+            font-size: 20px;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 20px 0;
+            font-size: 13px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .summary-table th, .summary-table td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .summary-table tr:last-child td { border-bottom: none; }
+
+        .summary-table th {
+            background-color: #F8FAFC; color: var(--tas-navy); font-weight: 700; font-size: 11.5px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .summary-badge {
+            display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; margin: 2px 1px;
+        }
+
+        .period-badge { background-color: #E2E8F0; color: #334155; }
+        .day-badge { background-color: var(--tas-navy); color: #FFFFFF; }
+
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 12px; margin-top: 12px; }
+        .btn-cancel { background-color: #F1F5F9; color: #475568; }
+        .btn-cancel:hover { background-color: #E2E8F0; }
+
+        .footer-contact {
+            text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 32px;
+            border-top: 1px solid var(--border-color); padding-top: 20px;
+        }
+        .footer-contact a { color: var(--tas-navy); font-weight: 700; text-decoration: none; }
+        .footer-contact a:hover { text-decoration: underline; }
+
+        @media (max-width: 650px) {
+            .app-header { flex-direction: column; gap: 6px; align-items: flex-start; }
+            .row { flex-direction: column; gap: 10px; }
+            .action-buttons { flex-direction: column; align-items: stretch; }
+            .download-group { width: 100%; }
+            .download-group button { flex: 1; }
+            .checkbox-grid { grid-template-columns: repeat(2, 1fr); }
+            .instructions-box li.one-line { white-space: normal; }
+            .toast { left: 20px; right: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <div>
+            <div class="header-org">Taipei American School</div>
+            <h1>Middle School Calendar Generator</h1>
+        </div>
+        <div class="header-tag">2026–2027</div>
+    </div>
+
+    <div class="card">
+        <div class="instructions-box">
+            <h4>How to Create Your Middle School Calendar File:</h4>
+            <ol>
+                <li><strong>Enter class details:</strong> Type your Class Name, select Grade Level, Room Number, and Period.</li>
+                <li class="one-line"><strong>Select rotation days:</strong> Choose Grouped (ACE/BDF) or Individual Days.</li>
+                <li class="one-line"><strong>Add remaining classes or regular meetings:</strong> Use <em>"+ Add Another Class/Regular Meeting"</em> or <em>"Duplicate"</em>.</li>
+                <li><strong>Download & import:</strong> Download the Semester 1 and Semester 2 files to add to your calendar.</li>
+            </ol>
+            <div class="note-text"><em>Note: Daily Middle School Homebase and Homeroom events are included automatically.</em></div>
+        </div>
+
+        <div id="classesContainer"></div>
+
+        <div class="action-buttons">
+            <button class="btn-secondary" onclick="addClass()">+ Add Another Class/Regular Meeting</button>
+            <div class="download-group">
+                <button class="btn-primary" onclick="showConfirmation(1)">
+                    <span>⬇️ Download Sem 1</span>
+                    <span style="font-size: 11.5px; font-weight: normal; opacity: 0.95;">(Aug–Dec)</span>
+                </button>
+                <button class="btn-primary" onclick="showConfirmation(2)">
+                    <span>⬇️ Download Sem 2</span>
+                    <span style="font-size: 11.5px; font-weight: normal; opacity: 0.95;">(Jan–Jun)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-contact">
+        Need assistance? Please contact <strong>Alex Tam</strong> (<a href="mailto:tama@tas.edu.tw">tama@tas.edu.tw</a>).
+    </div>
+
+    <div id="toast" class="toast">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span id="toastMsg">Calendar file downloaded successfully!</span>
+    </div>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Confirm Your Middle School Schedule</h2>
+            <p style="color: var(--text-muted); font-size: 13.5px; margin: 0 0 16px 0;">Review your schedule details below before creating your calendar file:</p>
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>Grade</th>
+                        <th>Class Name</th>
+                        <th>Room</th>
+                        <th>Period</th>
+                        <th>Meeting Days</th>
+                    </tr>
+                </thead>
+                <tbody id="summaryTableBody"></tbody>
+            </table>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeConfirmation()">Edit Classes</button>
+                <button class="btn-primary" onclick="confirmAndGenerate()">Confirm & Download</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const schoolDays = {
+            "20260814": "A1", "20260817": "A2", "20260818": "B1", "20260819": "B2", "20260820": "C1", "20260821": "C2", "20260824": "D1", "20260825": "D2", "20260826": "E1", "20260827": "E2", "20260828": "F1", "20260831": "F2",
+            "20260901": "A1", "20260902": "A2", "20260903": "B1", "20260904": "B2", "20260907": "C1", "20260908": "C2", "20260909": "D1", "20260910": "D2", "20260911": "E1", "20260914": "E2", "20260915": "F1", "20260916": "F2", "20260917": "A1", "20260918": "A2", "20260921": "B1", "20260922": "B2", "20260923": "C1", "20260924": "C2", "20260929": "D1", "20260930": "D2",
+            "20261001": "E1", "20261002": "E2", "20261005": "F1", "20261006": "F2", "20261007": "A1", "20261012": "A2", "20261013": "B1", "20261014": "B2", "20261015": "C1", "20261016": "C2", "20261019": "D1", "20261020": "D2", "20261021": "E1", "20261022": "E2", "20261023": "F1", "20261026": "F2", "20261027": "A1", "20261028": "A2", "20261029": "B1",
+            "20261103": "B2", "20261104": "C1", "20261105": "C2", "20261109": "D1", "20261110": "D2", "20261111": "E1", "20261112": "E2", "20261113": "F1", "20261116": "F2", "20261117": "A1", "20261118": "A2", "20261119": "B1", "20261120": "B2", "20261123": "C1", "20261124": "C2", "20261125": "D1", "20261130": "D2",
+            "20261201": "E1", "20261202": "E2", "20261203": "F1", "20261204": "F2", "20261207": "A1", "20261208": "A2", "20261209": "B1", "20261210": "B2", "20261211": "C1", "20261214": "C2", "20261215": "D1", "20261216": "D2", "20261217": "E1", "20261218": "E2",
+            "20270106": "A1", "20270107": "A2", "20270108": "B1", "20270111": "B2", "20270112": "C1", "20270113": "C2", "20270114": "D1", "20270115": "D2", "20270118": "E1", "20270119": "E2", "20270120": "F1", "20270121": "F2", "20270122": "A1", "20270125": "A2", "20270126": "B1", "20270127": "B2", "20270128": "C1", "20270129": "C2",
+            "20270201": "D1", "20270202": "D2", "20270203": "E1", "20270215": "E2", "20270216": "F1", "20270217": "F2", "20270218": "A1", "20270219": "A2", "20270222": "B1", "20270223": "B2", "20270224": "C1", "20270225": "C2", "20270226": "D1",
+            "20270301": "D2", "20270302": "E1", "20270303": "E2", "20270308": "F1", "20270309": "F2", "20270310": "A1", "20270311": "A2", "20270315": "B1", "20270316": "B2", "20270317": "C1", "20270318": "C2", "20270319": "D1", "20270322": "D2", "20270323": "E1", "20270324": "E2", "20270325": "F1", "20270326": "F2", "20270329": "A1", "20270330": "A2", "20270331": "B1",
+            "20270401": "B2", "20270402": "C1", "20270412": "C2", "20270413": "D1", "20270414": "D2", "20270415": "E1", "20270416": "E2", "20270419": "F1", "20270420": "F2", "20270421": "A1", "20270422": "A2", "20270423": "B1", "20270426": "B2", "20270427": "C1", "20270428": "C2", "20270429": "D1",
+            "20270503": "D2", "20270504": "E1", "20270505": "E2", "20270506": "F1", "20270507": "F2", "20270510": "A1", "20270511": "A2", "20270512": "B1", "20270513": "B2", "20270514": "C1", "20270517": "C2", "20270518": "D1", "20270519": "D2", "20270520": "E1", "20270521": "E2", "20270524": "F1", "20270525": "F2", "20270526": "A1", "20270527": "A2", "20270528": "B1", "20270531": "B2",
+            "20270601": "C1", "20270602": "C2", "20270603": "D1", "20270604": "D2"
+        };
+
+        const exclusions = ["20260921", "20260922", "20260923", "20260924"];
+        
+        const lateStarts = ["20260909", "20261028", "20261118", "20261202", "20270127", "20270317", "20270414", "20270512"];
+        const specialDays = ["20261013", "20261124", "20261215", "20261218", "20270203", "20270603"];
+
+        const times = {
+            "6": {
+                "regular": { "HB": ["074500", "075000"], "P1": ["075500", "091000"], "P2": ["093000", "104500"], "P3": ["105000", "120500"], "HR": ["124500", "131000"], "P4": ["132500", "144000"] },
+                "late": { "HB": ["093000", "093500"], "P1": ["135000", "144000"], "P2": ["124500", "133500"], "P3": ["111500", "120500"], "HR": null, "P4": ["102000", "111000"] },
+                "special": { "HB": ["074500", "075500"], "P1": ["080000", "091000"], "P2": ["093000", "104000"], "P3": ["104500", "115500"], "HR": null, "P4": ["133000", "144000"] }
+            },
+            "78": {
+                "regular": { "HB": ["074500", "075000"], "P1": ["075500", "091000"], "P2": ["093000", "104500"], "P3": ["112500", "124000"], "HR": ["124500", "131000"], "P4": ["132500", "144000"] },
+                "late": { "HB": ["093000", "093500"], "P1": ["135000", "144000"], "P2": ["124500", "133500"], "P3": ["115000", "124000"], "HR": null, "P4": ["102000", "111000"] },
+                "special": { "HB": ["074500", "075500"], "P1": ["080000", "091000"], "P2": ["093000", "104000"], "P3": ["112000", "123000"], "HR": null, "P4": ["133000", "144000"] }
+            }
+        };
+
+        const groupedDayGroups = [
+            { label: "ACE1", values: "A1,C1,E1" },
+            { label: "ACE2", values: "A2,C2,E2" },
+            { label: "BDF1", values: "B1,D1,F1" },
+            { label: "BDF2", values: "B2,D2,F2" }
+        ];
+
+        const individualDayGroups = [
+            { label: "A1", values: "A1" }, { label: "A2", values: "A2" },
+            { label: "B1", values: "B1" }, { label: "B2", values: "B2" },
+            { label: "C1", values: "C1" }, { label: "C2", values: "C2" },
+            { label: "D1", values: "D1" }, { label: "D2", values: "D2" },
+            { label: "E1", values: "E1" }, { label: "E2", values: "E2" },
+            { label: "F1", values: "F1" }, { label: "F2", values: "F2" }
+        ];
+
+        const periodList = ["P1", "P2", "P3", "P4"];
+
+        const gradeLabels = {
+            "6": "Grade 6",
+            "7": "Grade 7",
+            "8": "Grade 8",
+            "78": "Grade 7/8"
+        };
+
+        let classCount = 0;
+        let selectedSemester = 1;
+
+        function escapeICS(str) {
+            return (str || '').replace(/[\\;,]/g, (match) => '\\' + match);
+        }
+
+        function escapeHtml(str) {
+            return (str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function foldLine(line) {
+            const MAX_CHARS = 70;
+            if (line.length <= MAX_CHARS) return line;
+            let folded = "";
+            for (let i = 0; i < line.length; i += MAX_CHARS) {
+                if (i === 0) folded += line.substring(0, MAX_CHARS);
+                else folded += "\r\n " + line.substring(i, i + MAX_CHARS);
+            }
+            return folded;
+        }
+
+        function formatUTC(dateStr, timeStr) {
+            const year = parseInt(dateStr.substring(0, 4), 10);
+            const month = parseInt(dateStr.substring(4, 6), 10) - 1;
+            const day = parseInt(dateStr.substring(6, 8), 10);
+            const hour = parseInt(timeStr.substring(0, 2), 10);
+            const min = parseInt(timeStr.substring(2, 4), 10);
+            const sec = parseInt(timeStr.substring(4, 6), 10);
+
+            const d = new Date(Date.UTC(year, month, day, hour - 8, min, sec));
+
+            const outYear = d.getUTCFullYear();
+            const outMonth = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const outDay = String(d.getUTCDate()).padStart(2, '0');
+            const outHour = String(d.getUTCHours()).padStart(2, '0');
+            const outMin = String(d.getUTCMinutes()).padStart(2, '0');
+            const outSec = String(d.getUTCSeconds()).padStart(2, '0');
+
+            return `${outYear}${outMonth}${outDay}T${outHour}${outMin}${outSec}Z`;
+        }
+
+        function updateCardHeader(id) {
+            const nameEl = document.getElementById(`name${id}`);
+            if (!nameEl) return;
+            const name = nameEl.value.trim();
+            const checkedPeriods = Array.from(document.querySelectorAll(`input[name="periods${id}"]:checked`)).map(cb => cb.value);
+            const periodText = checkedPeriods.join(', ') || "No Period";
+            const gradeVal = document.getElementById(`classGrade${id}`).value;
+            const gradeText = gradeLabels[gradeVal] || "Grade 6";
+            const headerTitle = document.getElementById(`headerTitle${id}`);
+
+            if (name) {
+                headerTitle.textContent = `${periodText}: ${name} • ${gradeText}`;
+            } else {
+                headerTitle.textContent = "Class Block";
+            }
+        }
+
+        function toggleDayMode(id) {
+            const isGrouped = document.getElementById(`modeGroup${id}`).checked;
+            const groupedGrid = document.getElementById(`groupedDays${id}`);
+            const indivGrid = document.getElementById(`individualDays${id}`);
+            
+            if (isGrouped) {
+                groupedGrid.style.display = 'grid';
+                groupedGrid.classList.add('active-grid');
+                indivGrid.style.display = 'none';
+                indivGrid.classList.remove('active-grid');
+            } else {
+                groupedGrid.style.display = 'none';
+                groupedGrid.classList.remove('active-grid');
+                indivGrid.style.display = 'grid';
+                indivGrid.classList.add('active-grid');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toastMsg").textContent = message;
+            toast.classList.add("show");
+            setTimeout(() => { toast.classList.remove("show"); }, 4000);
+        }
+
+        function addClass() {
+            classCount++;
+            const container = document.getElementById("classesContainer");
+            const div = document.createElement("div");
+            div.className = "class-entry";
+            div.id = "classBlock" + classCount;
+            
+            let periodCheckboxes = periodList.map((p, idx) => `
+                <div class="checkbox-chip">
+                    <input type="checkbox" id="pchip_${classCount}_${idx}" name="periods${classCount}" value="${p}" onchange="updateCardHeader(${classCount})">
+                    <label for="pchip_${classCount}_${idx}">${p}</label>
+                </div>
+            `).join('');
+
+            let dayCheckboxesGrouped = groupedDayGroups.map((g, idx) => `
+                <div class="checkbox-chip">
+                    <input type="checkbox" id="chipG_${classCount}_${idx}" name="daysGrouped${classCount}" value="${g.values}" data-label="${g.label}">
+                    <label for="chipG_${classCount}_${idx}">${g.label}</label>
+                </div>
+            `).join('');
+
+            let dayCheckboxesIndividual = individualDayGroups.map((g, idx) => `
+                <div class="checkbox-chip">
+                    <input type="checkbox" id="chipI_${classCount}_${idx}" name="daysIndiv${classCount}" value="${g.values}" data-label="${g.label}">
+                    <label for="chipI_${classCount}_${idx}">${g.label}</label>
+                </div>
+            `).join('');
+
+            div.innerHTML = `
+                <div class="class-header">
+                    <h4 id="headerTitle${classCount}">Class Block</h4>
+                    <div class="header-actions">
+                        <button class="duplicate-btn" onclick="duplicateClass(${classCount})">Duplicate</button>
+                        <button class="remove-btn" onclick="document.getElementById('classBlock${classCount}').remove()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col">
+                        <label>Class Name</label>
+                        <input type="text" id="name${classCount}" placeholder="e.g. Skills for Success" oninput="updateCardHeader(${classCount})">
+                    </div>
+                    <div class="col">
+                        <label>Grade Level</label>
+                        <select id="classGrade${classCount}" onchange="updateCardHeader(${classCount})">
+                            <option value="6">Grade 6</option>
+                            <option value="7">Grade 7</option>
+                            <option value="8">Grade 8</option>
+                            <option value="78">Grade 7/8</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col">
+                        <label>Room</label>
+                        <input type="text" id="room${classCount}" placeholder="e.g. 3B62">
+                    </div>
+                    <div class="col">
+                        <label>Select Period(s)</label>
+                        <div class="checkbox-grid">${periodCheckboxes}</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px;">
+                        <label style="margin-bottom: 0;">Select Days <span style="font-weight: normal; color: var(--text-muted); font-size: 12px;">(select multiple if needed)</span></label>
+                        <div class="day-mode-toggle">
+                            <input type="radio" id="modeGroup${classCount}" name="dayMode${classCount}" value="grouped" checked onchange="toggleDayMode(${classCount})">
+                            <label for="modeGroup${classCount}">Grouped (ACE/BDF)</label>
+                            <input type="radio" id="modeIndiv${classCount}" name="dayMode${classCount}" value="individual" onchange="toggleDayMode(${classCount})">
+                            <label for="modeIndiv${classCount}">Individual Days</label>
+                        </div>
+                    </div>
+                    <div id="groupedDays${classCount}" class="checkbox-grid active-grid">${dayCheckboxesGrouped}</div>
+                    <div id="individualDays${classCount}" class="checkbox-grid" style="display: none;">${dayCheckboxesIndividual}</div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        function duplicateClass(sourceId) {
+            addClass();
+            const newId = classCount;
+            document.getElementById(`name${newId}`).value = document.getElementById(`name${sourceId}`).value;
+            document.getElementById(`room${newId}`).value = document.getElementById(`room${sourceId}`).value;
+            document.getElementById(`classGrade${newId}`).value = document.getElementById(`classGrade${sourceId}`).value;
+
+            document.querySelectorAll(`input[name="periods${sourceId}"]:checked`).forEach((cb) => {
+                const index = Array.from(document.querySelectorAll(`input[name="periods${sourceId}"]`)).indexOf(cb);
+                document.getElementById(`pchip_${newId}_${index}`).checked = true;
+            });
+
+            const mode = document.querySelector(`input[name="dayMode${sourceId}"]:checked`).value;
+            const newModeRadio = document.querySelector(`input[name="dayMode${newId}"][value="${mode}"]`);
+            if (newModeRadio) newModeRadio.checked = true;
+            toggleDayMode(newId);
+
+            document.querySelectorAll(`input[name="daysGrouped${sourceId}"]:checked`).forEach((cb) => {
+                const index = Array.from(document.querySelectorAll(`input[name="daysGrouped${sourceId}"]`)).indexOf(cb);
+                document.getElementById(`chipG_${newId}_${index}`).checked = true;
+            });
+
+            document.querySelectorAll(`input[name="daysIndiv${sourceId}"]:checked`).forEach((cb) => {
+                const index = Array.from(document.querySelectorAll(`input[name="daysIndiv${sourceId}"]`)).indexOf(cb);
+                document.getElementById(`chipI_${newId}_${index}`).checked = true;
+            });
+
+            updateCardHeader(newId);
+        }
+
+        function extractClasses() {
+            const classBlocks = [];
+            for (let i = 1; i <= classCount; i++) {
+                if (!document.getElementById(`name${i}`)) continue;
+                const name = document.getElementById(`name${i}`).value.trim() || "Class";
+                const room = document.getElementById(`room${i}`).value.trim();
+                const classGradeVal = document.getElementById(`classGrade${i}`).value;
+                const classGradeText = gradeLabels[classGradeVal] || "Grade 6";
+                const periods = Array.from(document.querySelectorAll(`input[name="periods${i}"]:checked`)).map(cb => cb.value);
+                
+                const activeGrid = document.querySelector(`#classBlock${i} .active-grid`);
+                const checkedDayBoxes = Array.from(activeGrid.querySelectorAll(`input[type="checkbox"]:checked`));
+                
+                const days = [];
+                const dayLabels = [];
+                checkedDayBoxes.forEach(cb => {
+                    days.push(...cb.value.split(','));
+                    dayLabels.push(cb.getAttribute("data-label"));
+                });
+                
+                const uniqueDays = [...new Set(days)];
+                
+                classBlocks.push({ 
+                    name, 
+                    room, 
+                    periods, 
+                    gradeVal: classGradeVal, 
+                    gradeText: classGradeText, 
+                    days: uniqueDays,
+                    dayLabels: dayLabels
+                });
+            }
+            return classBlocks;
+        }
+
+        function checkConflicts(classBlocks) {
+            const conflicts = [];
+            for (let i = 0; i < classBlocks.length; i++) {
+                if (classBlocks[i].periods.length === 0 || classBlocks[i].days.length === 0) continue;
+
+                for (let j = i + 1; j < classBlocks.length; j++) {
+                    const b1 = classBlocks[i];
+                    const b2 = classBlocks[j];
+                    const overlappingPeriods = b1.periods.filter(p => b2.periods.includes(p));
+                    if (overlappingPeriods.length > 0) {
+                        const overlappingDays = b1.days.filter(d => b2.days.includes(d));
+                        if (overlappingDays.length > 0) {
+                            conflicts.push(`• Period(s) ${overlappingPeriods.join(', ')}: "${b1.name}" and "${b2.name}" conflict on rotation day(s) ${overlappingDays.join(', ')}.`);
+                        }
+                    }
+                }
+            }
+            return conflicts;
+        }
+
+        function showConfirmation(semester) {
+            selectedSemester = semester;
+            const classBlocks = extractClasses();
+            
+            for (const cls of classBlocks) {
+                if (cls.periods.length === 0) {
+                    alert(`Please select at least one Period for "${cls.name}".`);
+                    return;
+                }
+                if (cls.days.length === 0) {
+                    alert(`Please select at least one Day group/Individual day for "${cls.name}".`);
+                    return;
+                }
+            }
+            
+            const conflicts = checkConflicts(classBlocks);
+            if (conflicts.length > 0) {
+                alert("Double Booking Detected!\n\n" + conflicts.join("\n") + "\n\nPlease adjust before proceeding.");
+                return;
+            }
+
+            document.getElementById("modalTitle").textContent = `Confirm Your Middle School Schedule - Semester ${semester}`;
+
+            const tableBody = document.getElementById("summaryTableBody");
+            tableBody.innerHTML = "";
+            
+            if (classBlocks.length === 0) {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td colspan="5" style="text-align: center; color: var(--text-muted); font-style: italic;">Base Calendar Only (Daily Homebase & Homeroom)</td>`;
+                tableBody.appendChild(row);
+            } else {
+                classBlocks.forEach(cls => {
+                    const row = document.createElement("tr");
+                    const periodsHtml = cls.periods.map(p => `<span class="summary-badge period-badge">${p}</span>`).join(' ');
+                    const daysHtml = cls.dayLabels.map(d => `<span class="summary-badge day-badge">${d}</span>`).join(' ');
+                    
+                    row.innerHTML = `
+                        <td>${cls.gradeText}</td>
+                        <td><strong>${escapeHtml(cls.name)}</strong></td>
+                        <td>${escapeHtml(cls.room || '—')}</td>
+                        <td>${periodsHtml}</td>
+                        <td>${daysHtml}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+
+            document.getElementById("confirmModal").style.display = "flex";
+        }
+
+        function closeConfirmation() { document.getElementById("confirmModal").style.display = "none"; }
+
+        function getEventTime(date, period, grade) {
+            if (exclusions.includes(date)) return null;
+            let type = "regular";
+            if (lateStarts.includes(date)) type = "late";
+            else if (specialDays.includes(date)) type = "special";
+            
+            const timeGrade = (grade === "7" || grade === "8" || grade === "78") ? "78" : "6";
+            const tb = times[timeGrade][type][period];
+            if (!tb) return null;
+            
+            return { type, startTime: tb[0], endTime: tb[1] };
+        }
+
+        function confirmAndGenerate() {
+            closeConfirmation();
+            generateICS(selectedSemester);
+        }
+
+        function generateICS(semester) {
+            const classBlocks = extractClasses();
+            
+            const now = new Date();
+            const nowStamp = now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const uniqueHash = Date.now().toString(36); 
+
+            const lines = [
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "PRODID:-//Taipei American School//Calendar Generator//EN",
+                "CALSCALE:GREGORIAN",
+                `X-WR-CALNAME:26-27 Personal TAS Middle School Class Calendar - Semester ${semester}`
+            ];
+
+            let eventCounter = 0;
+
+            for (const [date, dayCode] of Object.entries(schoolDays)) {
+                if (exclusions.includes(date)) continue;
+
+                if (semester === 1 && !date.startsWith("2026")) continue;
+                if (semester === 2 && !date.startsWith("2027")) continue;
+
+                const dailyCandidates = [];
+
+                const pushEvent = (period, title, room, grade) => {
+                    const info = getEventTime(date, period, grade);
+                    if (info) dailyCandidates.push({ period, title, room, grade, ...info });
+                };
+
+                pushEvent("HB", "Homebase", "", "6");
+                pushEvent("HR", "Homeroom", "", "6");
+
+                for (const cls of classBlocks) {
+                    if (cls.days.includes(dayCode)) {
+                        for (const p of cls.periods) {
+                            pushEvent(p, cls.name, cls.room, cls.gradeVal);
+                        }
+                    }
+                }
+
+                dailyCandidates.sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+                for (const ev of dailyCandidates) {
+                    eventCounter++;
+                    let uid = `personal-TAS-MS-${semester}-${date}-${ev.period}-${uniqueHash}@tas.edu.tw`;
+                    let gradeTag = ev.grade === "78" ? "7/8" : ev.grade;
+                    let eventSummary = ev.period.startsWith("P") ? `${ev.period}: (G${gradeTag}) ${ev.title}` : ev.title;
+                    
+                    if (ev.type === "late") eventSummary += " (Late Start)";
+                    else if (ev.type === "special") eventSummary += " (Special Schedule)";
+
+                    const dtStartUTC = formatUTC(date, ev.startTime);
+                    const dtEndUTC = formatUTC(date, ev.endTime);
+
+                    lines.push("BEGIN:VEVENT");
+                    lines.push(`UID:${uid}`);
+                    lines.push(`DTSTAMP:${nowStamp}`);
+                    lines.push(`DTSTART:${dtStartUTC}`);
+                    lines.push(`DTEND:${dtEndUTC}`);
+                    lines.push(foldLine(`SUMMARY:${escapeICS(eventSummary)}`));
+                    if (ev.room) lines.push(foldLine(`LOCATION:${escapeICS(ev.room)}`));
+                    lines.push("SEQUENCE:0");
+                    lines.push("STATUS:CONFIRMED");
+                    lines.push("TRANSP:OPAQUE");
+                    lines.push("END:VEVENT");
+                }
+            }
+            
+            lines.push("END:VCALENDAR");
+
+            const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.download = `26-27 Personal TAS MS Calendar - Semester ${semester}.ics`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast(`Success! Semester ${semester} Calendar downloaded.`);
+        }
+
+        addClass();
+    </script>
+</body>
+</html>
